@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasirPintar - Sistem POS Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar for better UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-emerald-600 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white text-emerald-600 p-2 rounded-lg shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight">KasirPintar</h1>
+                        <p class="text-xs text-emerald-100">Sistem Kasir & POS UMKM</p>
+                    </div>
+                </div>
+
+                <!-- Live Clock and Store Profile -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:block text-right">
+                        <p id="live-time" class="text-sm font-semibold text-white"></p>
+                        <p class="text-xs text-emerald-100">Kasir Aktif: <span class="font-medium text-white">Budi Santoso</span></p>
+                    </div>
+                    <div class="h-8 w-8 bg-emerald-700 rounded-full flex items-center justify-center text-sm font-bold border border-emerald-500 shadow-sm">
+                        BS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="flex flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6 flex-col md:flex-row">
+        
+        <!-- SIDEBAR / APP NAVIGATION -->
+        <aside class="md:w-64 flex-shrink-0">
+            <nav class="bg-white rounded-2xl shadow-sm p-4 border border-slate-100 flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible">
+                <button onclick="switchTab('kasir')" id="nav-kasir" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition duration-200 bg-emerald-50 text-emerald-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span>Mesin Kasir</span>
+                </button>
+                <button onclick="switchTab('produk')" id="nav-produk" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-50 transition duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Kelola Produk</span>
+                </button>
+                <button onclick="switchTab('transaksi')" id="nav-transaksi" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-50 transition duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <span>Riwayat Transaksi</span>
+                </button>
+                <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-50 transition duration-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    <span>Laporan & Grafik</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- MAIN VIEWPORT -->
+        <main class="flex-1 min-w-0">
+            
+            <!-- TOAST NOTIFICATION CONTAINER -->
+            <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+            <!-- TAB 1: MESIN KASIR -->
+            <section id="tab-kasir" class="tab-content flex flex-col lg:flex-row gap-6">
+                <!-- Product Catalog (Left) -->
+                <div class="flex-1 space-y-4">
+                    <!-- Filters & Search -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                        <!-- Search Bar -->
+                        <div class="relative w-full sm:w-72">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                            <input type="text" id="pos-search" oninput="filterPOSProducts()" placeholder="Cari produk..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                        </div>
+                        <!-- Categories -->
+                        <div class="flex gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0" id="pos-category-container">
+                            <!-- Populated dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Active Cart (Right) -->
+                <div class="w-full lg:w-96 flex-shrink-0">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 flex flex-col h-[calc(100vh-180px)] sticky top-24">
+                        <div class="flex justify-between items-center pb-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                </svg>
+                                Keranjang Belanja
+                            </h3>
+                            <button onclick="clearCart()" class="text-rose-500 hover:text-rose-700 text-xs font-semibold flex items-center gap-1 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Kosongkan
+                            </button>
+                        </div>
+
+                        <!-- Cart Items List -->
+                        <div id="cart-items" class="flex-1 overflow-y-auto py-3 space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Pricing & Checkout -->
+                        <div class="border-t border-slate-100 pt-4 space-y-3">
+                            <div class="flex justify-between text-sm text-slate-500">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal" class="font-medium text-slate-800">Rp 0</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm text-slate-500 gap-4">
+                                <span>Diskon (%)</span>
+                                <input type="number" id="cart-discount" oninput="updateCartTotals()" min="0" max="100" value="0" class="w-16 text-center border border-slate-200 rounded-lg px-1 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            </div>
+                            <div class="flex justify-between text-sm text-slate-500">
+                                <span>Pajak (PPN 11%)</span>
+                                <span id="cart-tax" class="font-medium text-slate-800">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-lg font-bold text-slate-800 pt-2 border-t border-dashed border-slate-200">
+                                <span>Total Bayar</span>
+                                <span id="cart-total" class="text-emerald-600">Rp 0</span>
+                            </div>
+
+                            <button onclick="openPaymentModal()" id="btn-checkout" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition duration-200 flex items-center justify-center gap-2 mt-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                Proses Pembayaran
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: KELOLA PRODUK -->
+            <section id="tab-produk" class="tab-content hidden space-y-6">
+                <!-- Header Actions -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Manajemen Produk</h2>
+                        <p class="text-sm text-slate-500">Tambahkan, sunting, atau hapus item di katalog menu kasir Anda.</p>
+                    </div>
+                    <button onclick="openProductModal('add')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-xl shadow transition duration-200 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Tambah Produk Baru
+                    </button>
+                </div>
+
+                <!-- Products Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-6 py-4">Produk</th>
+                                    <th class="px-6 py-4">Kategori</th>
+                                    <th class="px-6 py-4 text-right">Harga Jual</th>
+                                    <th class="px-6 py-4 text-center">Stok</th>
+                                    <th class="px-6 py-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: RIWAYAT TRANSAKSI -->
+            <section id="tab-transaksi" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Riwayat Transaksi</h2>
+                    <p class="text-sm text-slate-500">Pantau semua pesanan masuk, log invoice, dan hasil penjualan.</p>
+                </div>
+
+                <!-- Filter & Search -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4 items-center justify-between">
+                    <div class="relative w-full md:w-80">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" id="tx-search" oninput="filterTransactions()" placeholder="Cari No Invoice..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Transactions Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="px-6 py-4">No. Invoice</th>
+                                    <th class="px-6 py-4">Tanggal & Waktu</th>
+                                    <th class="px-6 py-4 text-center">Metode Bayar</th>
+                                    <th class="px-6 py-4 text-right">Total Transaksi</th>
+                                    <th class="px-6 py-4 text-center">Status</th>
+                                    <th class="px-6 py-4 text-center">Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: LAPORAN & ANALISIS -->
+            <section id="tab-laporan" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Laporan & Statistik</h2>
+                    <p class="text-sm text-slate-500">Performa penjualan toko dan ringkasan finansial harian.</p>
+                </div>
+
+                <!-- Stats Overview Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Total Revenue Card -->
+                    <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-md p-6 text-white relative overflow-hidden">
+                        <div class="relative z-10">
+                            <span class="text-emerald-100 text-xs font-semibold uppercase tracking-wider">Total Pendapatan</span>
+                            <h3 id="stat-total-revenue" class="text-3xl font-extrabold mt-1">Rp 0</h3>
+                            <p class="text-emerald-100 text-xs mt-4 flex items-center gap-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                </svg>
+                                Akumulasi semua transaksi sukses
+                            </p>
+                        </div>
+                        <div class="absolute right-0 bottom-0 transform translate-x-4 translate-y-4 text-emerald-700 opacity-20">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-36 w-36" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Total Orders Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Jumlah Transaksi</span>
+                            <h3 id="stat-total-tx" class="text-3xl font-extrabold text-slate-800">0</h3>
+                            <p class="text-emerald-600 text-xs font-semibold mt-1 flex items-center gap-1">
+                                Pesanan Berhasil
+                            </p>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-4 rounded-2xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2-2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Average Ticket Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Item Terjual</span>
+                            <h3 id="stat-total-items" class="text-3xl font-extrabold text-slate-800">0</h3>
+                            <p class="text-emerald-600 text-xs font-semibold mt-1 flex items-center gap-1">
+                                Porsi/Unit Kumulatif
+                            </p>
+                        </div>
+                        <div class="bg-amber-50 text-amber-600 p-4 rounded-2xl">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Dashboard Visual Representation of Sales Chart -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        Tren Penjualan Produk Terpopuler
+                    </h3>
+                    
+                    <div id="popularity-chart-container" class="space-y-4">
+                        <!-- Populated by JS dynamically with colored progress bars representing performance -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL: PEMBAYARAN / CHECKOUT -->
+    <div id="payment-modal" class="fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="payment-modal-card">
+            <!-- Modal Header -->
+            <div class="bg-emerald-600 p-5 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">Konfirmasi Pembayaran</h3>
+                <button onclick="closePaymentModal()" class="text-emerald-100 hover:text-white transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5">
+                <div class="text-center">
+                    <span class="text-slate-400 text-sm">Total yang Harus Dibayar</span>
+                    <h2 id="modal-pay-total" class="text-3xl font-extrabold text-emerald-600 mt-1">Rp 0</h2>
+                </div>
+
+                <!-- Payment Method Toggle -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500">Metode Pembayaran</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="setPaymentMethod('CASH')" id="pay-method-cash" class="py-3 px-4 border-2 border-emerald-500 bg-emerald-50 text-emerald-700 rounded-xl font-bold flex items-center justify-center gap-2 transition duration-200">
+                            Cash / Tunai
+                        </button>
+                        <button onclick="setPaymentMethod('QRIS')" id="pay-method-qris" class="py-3 px-4 border-2 border-slate-200 text-slate-600 hover:border-slate-300 rounded-xl font-bold flex items-center justify-center gap-2 transition duration-200">
+                            QRIS / Digital
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input Cash Amount (Only if Cash is selected) -->
+                <div id="cash-input-group" class="space-y-2">
+                    <label class="block text-xs font-bold uppercase text-slate-500">Jumlah Uang Diterima (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-bold">
+                            Rp
+                        </span>
+                        <input type="number" id="cash-received" oninput="calculateChange()" placeholder="0" class="w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-bold text-lg text-slate-800">
+                    </div>
+
+                    <!-- Fast Cash Options -->
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <button onclick="fillFastCash(20000)" class="py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-lg text-xs transition">20K</button>
+                        <button onclick="fillFastCash(50000)" class="py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-lg text-xs transition">50K</button>
+                        <button onclick="fillFastCash(100000)" class="py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold rounded-lg text-xs transition">100K</button>
+                    </div>
+                </div>
+
+                <!-- Change output -->
+                <div id="change-group" class="bg-slate-50 rounded-xl p-4 flex justify-between items-center">
+                    <span class="text-sm text-slate-500 font-medium">Uang Kembalian</span>
+                    <span id="modal-pay-change" class="text-xl font-extrabold text-slate-800">Rp 0</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 p-6 flex gap-3 border-t border-slate-100">
+                <button onclick="closePaymentModal()" class="flex-1 border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold py-3 rounded-xl transition">
+                    Batal
+                </button>
+                <button onclick="submitTransaction()" id="btn-submit-payment" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition duration-200">
+                    Selesaikan Transaksi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: STRUK SIMULASI -->
+    <div id="receipt-modal" class="fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-6 border border-slate-100 overflow-hidden" id="receipt-modal-card">
+            <!-- Receipt Design -->
+            <div class="border border-dashed border-slate-300 rounded-xl p-5 bg-amber-50/10 font-mono text-xs text-slate-700 space-y-4">
+                <div class="text-center space-y-1">
+                    <h4 class="font-bold text-base text-slate-800">KASIRPINTAR MART</h4>
+                    <p>Jl. Margonda Raya No. 12, Depok</p>
+                    <p>Telp: 0812-3456-7890</p>
+                    <div class="border-b border-dashed border-slate-300 my-2"></div>
+                </div>
+
+                <div class="space-y-1">
+                    <p>No. Invoice: <span id="rec-invoice" class="font-semibold text-slate-800">#KP-000</span></p>
+                    <p>Waktu       : <span id="rec-time">25/06/2026 20:00</span></p>
+                    <p>Kasir       : <span>Budi Santoso</span></p>
+                    <div class="border-b border-dashed border-slate-300 my-2"></div>
+                </div>
+
+                <!-- Receipt Items -->
+                <div class="space-y-2">
+                    <div id="rec-items-list" class="space-y-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <div class="border-b border-dashed border-slate-300 my-2"></div>
+                </div>
+
+                <!-- Totals -->
+                <div class="space-y-1 text-right">
+                    <p class="flex justify-between"><span>Subtotal:</span> <span id="rec-subtotal">Rp 0</span></p>
+                    <p class="flex justify-between text-rose-600"><span>Diskon:</span> <span id="rec-discount">-Rp 0</span></p>
+                    <p class="flex justify-between"><span>PPN (11%):</span> <span id="rec-tax">Rp 0</span></p>
+                    <p class="flex justify-between font-bold text-slate-800 text-sm"><span>Total:</span> <span id="rec-total">Rp 0</span></p>
+                    <p class="flex justify-between"><span>Metode:</span> <span id="rec-method" class="font-bold">CASH</span></p>
+                    <p class="flex justify-between"><span>Bayar:</span> <span id="rec-received">Rp 0</span></p>
+                    <p class="flex justify-between"><span>Kembalian:</span> <span id="rec-change">Rp 0</span></p>
+                </div>
+
+                <div class="text-center pt-4 border-t border-dashed border-slate-300">
+                    <p class="font-bold">TERIMA KASIH</p>
+                    <p>Atas Kunjungan Anda</p>
+                </div>
+            </div>
+
+            <!-- Modal Controls -->
+            <div class="flex gap-3 mt-6">
+                <button onclick="printReceiptMock()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition duration-200 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    Cetak Struk
+                </button>
+                <button onclick="closeReceiptModal()" class="flex-1 border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold py-2.5 rounded-xl transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT PRODUCT -->
+    <div id="product-modal" class="fixed inset-0 bg-slate-900 bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="product-modal-card">
+            <!-- Modal Header -->
+            <div class="bg-emerald-600 p-5 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg" id="product-modal-title">Tambah Produk Baru</h3>
+                <button onclick="closeProductModal()" class="text-emerald-100 hover:text-white transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="product-form" onsubmit="saveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="product-id-field">
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold uppercase text-slate-500">Nama Produk</label>
+                    <input type="text" id="product-name" required placeholder="Contoh: Nasi Goreng Spesial" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase text-slate-500">Kategori</label>
+                        <select id="product-category" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                            <option value="Makanan">Makanan</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Cemilan">Cemilan</option>
+                            <option value="Lain-lain">Lain-lain</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold uppercase text-slate-500">Stok Awal</label>
+                        <input type="number" id="product-stock" required min="0" placeholder="0" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold uppercase text-slate-500">Harga Jual (Rp)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-bold text-sm">Rp</span>
+                        <input type="number" id="product-price" required min="0" placeholder="0" class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-semibold text-slate-800 text-sm">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold uppercase text-slate-500">Warna Tag Visual</label>
+                    <div class="flex gap-3 pt-1">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="product-color" value="emerald" checked class="hidden peer">
+                            <span class="w-8 h-8 rounded-full bg-emerald-500 peer-checked:ring-4 peer-checked:ring-emerald-200 transition-all"></span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="product-color" value="blue" class="hidden peer">
+                            <span class="w-8 h-8 rounded-full bg-blue-500 peer-checked:ring-4 peer-checked:ring-blue-200 transition-all"></span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="product-color" value="amber" class="hidden peer">
+                            <span class="w-8 h-8 rounded-full bg-amber-500 peer-checked:ring-4 peer-checked:ring-amber-200 transition-all"></span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="product-color" value="indigo" class="hidden peer">
+                            <span class="w-8 h-8 rounded-full bg-indigo-500 peer-checked:ring-4 peer-checked:ring-indigo-200 transition-all"></span>
+                        </label>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="radio" name="product-color" value="rose" class="hidden peer">
+                            <span class="w-8 h-8 rounded-full bg-rose-500 peer-checked:ring-4 peer-checked:ring-rose-200 transition-all"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 flex gap-3 border-t border-slate-100 -mx-6 -mb-6 mt-6">
+                    <button type="button" onclick="closeProductModal()" class="flex-1 border border-slate-200 hover:bg-slate-100 text-slate-600 font-bold py-2.5 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow transition duration-200">
+                        Simpan Produk
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto py-4 text-center text-xs text-slate-400">
+        &copy; 2026 KasirPintar. Hak Cipta Dilindungi. Dibuat untuk Efisiensi Transaksi Usaha Anda.
+    </footer>
+
+    <!-- WEB APPLICATION LOGIC (JAVASCRIPT) -->
+    <script>
+        // Default Mock Database
+        let products = [
+            { id: 1, name: 'Nasi Goreng Spesial', category: 'Makanan', price: 18000, stock: 45, color: 'emerald' },
+            { id: 2, name: 'Mie Ayam Pangsit', category: 'Makanan', price: 15000, stock: 30, color: 'blue' },
+            { id: 3, name: 'Es Teh Manis Jumbo', category: 'Minuman', price: 5000, stock: 100, color: 'amber' },
+            { id: 4, name: 'Ayam Goreng Penyet', category: 'Makanan', price: 20000, stock: 25, color: 'rose' },
+            { id: 5, name: 'Kopi Susu Gula Aren', category: 'Minuman', price: 12000, stock: 50, color: 'indigo' },
+            { id: 6, name: 'Kentang Goreng Keju', category: 'Cemilan', price: 10000, stock: 40, color: 'amber' },
+            { id: 7, name: 'Roti Bakar Cokelat', category: 'Cemilan', price: 12000, stock: 15, color: 'emerald' },
+            { id: 8, name: 'Air Mineral Dingin', category: 'Minuman', price: 4000, stock: 80, color: 'blue' }
+        ];
+
+        let cart = [];
+        let transactions = [
+            {
+                id: 'KP-260625001',
+                time: '25/06/2026 14:15',
+                items: [
+                    { name: 'Nasi Goreng Spesial', qty: 2, price: 18000 },
+                    { name: 'Es Teh Manis Jumbo', qty: 2, price: 5000 }
+                ],
+                subtotal: 46000,
+                discountPercent: 10,
+                tax: 4554,
+                total: 45954,
+                method: 'CASH',
+                received: 50000,
+                change: 4046
+            },
+            {
+                id: 'KP-260625002',
+                time: '25/06/2026 16:30',
+                items: [
+                    { name: 'Ayam Goreng Penyet', qty: 1, price: 20000 },
+                    { name: 'Kopi Susu Gula Aren', qty: 1, price: 12000 }
+                ],
+                subtotal: 32000,
+                discountPercent: 0,
+                tax: 3520,
+                total: 35520,
+                method: 'QRIS',
+                received: 35520,
+                change: 0
+            }
+        ];
+
+        let selectedCategory = 'Semua';
+        let currentPaymentMethod = 'CASH';
+
+        // Initialize App
+        window.onload = function() {
+            // Load state from LocalStorage if exists
+            const storedProducts = localStorage.getItem('kp_products');
+            const storedTransactions = localStorage.getItem('kp_transactions');
+            if (storedProducts) products = JSON.parse(storedProducts);
+            if (storedTransactions) transactions = JSON.parse(storedTransactions);
+
+            // Clock
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            // Populate UI Components
+            renderCategories();
+            renderPOSProducts();
+            renderCart();
+            renderProductsTable();
+            renderTransactions();
+            renderReports();
+        };
+
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const dayName = days[now.getDay()];
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            document.getElementById('live-time').innerText = `${dayName}, ${dateStr} - ${timeStr}`;
+        }
+
+        // --- TOAST SYSTEM ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm transition duration-300 transform translate-y-2 opacity-0`;
+            
+            if (type === 'success') {
+                toast.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                toast.innerHTML = `
+                    <svg class="h-5 w-5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>${message}</span>
+                `;
+            } else {
+                toast.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                toast.innerHTML = `
+                    <svg class="h-5 w-5 text-rose-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>${message}</span>
+                `;
+            }
+
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Clear Toast
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- NAVIGATION ---
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            // Remove active style from nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-slate-600 hover:bg-slate-50 transition duration-200';
+            });
+
+            // Show selected tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            // Active Button styling
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition duration-200 bg-emerald-50 text-emerald-600';
+
+            // Special reload for tables/reports
+            if (tabId === 'produk') renderProductsTable();
+            if (tabId === 'transaksi') renderTransactions();
+            if (tabId === 'laporan') renderReports();
+        }
+
+        // --- CATEGORIES LOGIC ---
+        function getCategories() {
+            const cats = ['Semua'];
+            products.forEach(p => {
+                if (!cats.includes(p.category)) cats.push(p.category);
+            });
+            return cats;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('pos-category-container');
+            const cats = getCategories();
+            container.innerHTML = cats.map(cat => `
+                <button onclick="setPOSCategory('${cat}')" class="px-4 py-1.5 rounded-xl font-semibold text-xs whitespace-nowrap transition duration-200 ${
+                    selectedCategory === cat 
+                        ? 'bg-emerald-600 text-white shadow-sm' 
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function setPOSCategory(category) {
+            selectedCategory = category;
+            renderCategories();
+            filterPOSProducts();
+        }
+
+        // --- POS PRODUCTS LOGIC ---
+        function filterPOSProducts() {
+            const searchVal = document.getElementById('pos-search').value.toLowerCase();
+            const filtered = products.filter(p => {
+                const matchCategory = (selectedCategory === 'Semua' || p.category === selectedCategory);
+                const matchSearch = p.name.toLowerCase().includes(searchVal);
+                return matchCategory && matchSearch;
+            });
+            renderPOSProductsGrid(filtered);
+        }
+
+        function renderPOSProducts() {
+            renderPOSProductsGrid(products);
+        }
+
+        function renderPOSProductsGrid(items) {
+            const grid = document.getElementById('pos-products-grid');
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 flex flex-col items-center justify-center text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-slate-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="font-medium text-sm">Produk tidak ditemukan</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const colorClasses = {
+                emerald: 'from-emerald-50 to-emerald-100/50 text-emerald-600 border-emerald-100',
+                blue: 'from-blue-50 to-blue-100/50 text-blue-600 border-blue-100',
+                amber: 'from-amber-50 to-amber-100/50 text-amber-600 border-amber-100',
+                indigo: 'from-indigo-50 to-indigo-100/50 text-indigo-600 border-indigo-100',
+                rose: 'from-rose-50 to-rose-100/50 text-rose-600 border-rose-100'
+            };
+
+            grid.innerHTML = items.map(p => {
+                const colorTheme = colorClasses[p.color] || colorClasses.emerald;
+                const isOutOfStock = p.stock <= 0;
+
+                return `
+                    <div onclick="${isOutOfStock ? '' : `addToCart(${p.id})`}" class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between cursor-pointer group ${isOutOfStock ? 'opacity-60 cursor-not-allowed' : ''}">
+                        <div>
+                            <!-- Visual Tag -->
+                            <div class="bg-gradient-to-tr ${colorTheme} h-24 rounded-xl flex items-center justify-center font-bold text-2xl relative overflow-hidden mb-3">
+                                ${p.name.charAt(0)}
+                                ${isOutOfStock ? `
+                                    <div class="absolute inset-0 bg-slate-900 bg-opacity-60 flex items-center justify-center">
+                                        <span class="text-white text-xs font-bold px-2.5 py-1 bg-rose-600 rounded-full tracking-wider uppercase">Habis</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">${p.category}</span>
+                            <h4 class="font-bold text-slate-800 text-sm group-hover:text-emerald-600 transition truncate mt-0.5">${p.name}</h4>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-2 border-t border-slate-50">
+                            <span class="font-extrabold text-slate-900 text-sm">Rp ${p.price.toLocaleString('id-ID')}</span>
+                            <span class="text-xs text-slate-400 font-medium">Stok: ${p.stock}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- CART OPERATIONS ---
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                if (existing.qty >= product.stock) {
+                    showToast('Stok produk telah mencapai batas maksimum!', 'error');
+                    return;
+                }
+                existing.qty++;
+            } else {
+                if (product.stock <= 0) {
+                    showToast('Produk kehabisan stok!', 'error');
+                    return;
+                }
+                cart.push({ ...product, qty: 1 });
+            }
+
+            renderCart();
+            showToast(`${product.name} ditambahkan ke keranjang`);
+        }
+
+        function updateCartQty(productId, qty) {
+            const item = cart.find(i => i.id === productId);
+            const product = products.find(p => p.id === productId);
+            if (!item || !product) return;
+
+            if (qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            } else if (qty > product.stock) {
+                showToast(`Stok tidak mencukupi! Tersedia: ${product.stock}`, 'error');
+                item.qty = product.stock;
+            } else {
+                item.qty = qty;
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            cart = [];
+            renderCart();
+            showToast('Keranjang belanja dikosongkan', 'error');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 py-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-slate-200 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <p class="text-sm font-semibold">Keranjang Kosong</p>
+                        <p class="text-xs text-slate-400 text-center px-4 mt-1">Pilih menu di sebelah kiri untuk berbelanja</p>
+                    </div>
+                `;
+                document.getElementById('btn-checkout').disabled = true;
+                document.getElementById('btn-checkout').classList.add('opacity-55', 'cursor-not-allowed');
+            } else {
+                document.getElementById('btn-checkout').disabled = false;
+                document.getElementById('btn-checkout').classList.remove('opacity-55', 'cursor-not-allowed');
+
+                container.innerHTML = cart.map(item => `
+                    <div class="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                        <div class="flex-1 min-w-0">
+                            <h5 class="font-bold text-slate-800 text-xs truncate">${item.name}</h5>
+                            <span class="text-slate-400 text-[11px] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</span>
+                        </div>
+                        
+                        <!-- Qty Adjuster -->
+                        <div class="flex items-center bg-white border border-slate-200 rounded-lg shadow-sm">
+                            <button onclick="updateCartQty(${item.id}, ${item.qty - 1})" class="px-2 py-1 text-slate-500 hover:text-emerald-600 font-bold text-xs">-</button>
+                            <span class="px-2 font-extrabold text-slate-700 text-xs min-w-[20px] text-center">${item.qty}</span>
+                            <button onclick="updateCartQty(${item.id}, ${item.qty + 1})" class="px-2 py-1 text-slate-500 hover:text-emerald-600 font-bold text-xs">+</button>
+                        </div>
+                        
+                        <div class="text-right min-w-[70px]">
+                            <span class="font-extrabold text-slate-800 text-xs">Rp ${(item.price * item.qty).toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            updateCartTotals();
+        }
+
+        function calculateCartTotals() {
+            let subtotal = 0;
+            cart.forEach(item => subtotal += (item.price * item.qty));
+
+            const discountInput = document.getElementById('cart-discount');
+            let discountPercent = parseInt(discountInput.value) || 0;
+            if (discountPercent < 0) { discountPercent = 0; discountInput.value = 0; }
+            if (discountPercent > 100) { discountPercent = 100; discountInput.value = 100; }
+
+            const discountVal = (subtotal * discountPercent) / 100;
+            const taxedAmount = subtotal - discountVal;
+            const tax = Math.round(taxedAmount * 0.11); // PPN 11%
+            const total = taxedAmount + tax;
+
+            return { subtotal, discountPercent, tax, total };
+        }
+
+        function updateCartTotals() {
+            const { subtotal, tax, total } = calculateCartTotals();
+            document.getElementById('cart-subtotal').innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            document.getElementById('cart-tax').innerText = `Rp ${tax.toLocaleString('id-ID')}`;
